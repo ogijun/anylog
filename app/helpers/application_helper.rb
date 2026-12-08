@@ -1,5 +1,6 @@
 module ApplicationHelper
-  KIND_LABELS = { "book" => "本", "film" => "映画", "dish" => "料理", "place" => "店", "video" => "動画" }.freeze
+  KIND_LABELS = { "book" => "本", "film" => "映画", "dish" => "料理", "place" => "店", "video" => "動画",
+                  "article" => "記事" }.freeze
   TYPE_LABELS = { "wished" => "したい", "did" => "した", "dropped" => "やめた" }.freeze
   # 表示上の述語だけを種類ごとに変える。許可するイベント型は種類によらず共通 (DESIGN.md)。
   VERB_LABELS = {
@@ -7,14 +8,21 @@ module ApplicationHelper
     "film" => { "wished" => "観たい", "did" => "観た" },
     "dish" => { "wished" => "作りたい", "did" => "作った" },
     "place" => { "wished" => "行きたい", "did" => "行った" },
-    "video" => { "wished" => "見たい", "did" => "見た" }
+    "video" => { "wished" => "見たい", "did" => "見た" },
+    "article" => { "wished" => "あとで読む", "did" => "読んだ" }
   }.freeze
+  # 「また」「もう一度」+ 述語では言えないボタンの文言。種類 => { [いまの状態, 次の状態] => 文言 }。
+  # 記事の「あとで読む」に「また」を付けると「またあとで読む」になってしまう。
+  TRANSITION_LABELS = { "article" => { %w[did wished] => "もう一度読む" } }.freeze
 
   def kind_label(kind) = KIND_LABELS.fetch(kind, kind)
   def type_label(type, kind) = VERB_LABELS.dig(kind, type) || TYPE_LABELS.fetch(type, type)
 
   # 状態を次に進めるボタンの文言。「見た」のあとは「また見たい」と「もう一度見た」(再読・再訪)。
   def transition_label(type, kind, from:)
+    special = TRANSITION_LABELS.dig(kind, [ from, type ])
+    return special if special
+
     label = type_label(type, kind)
     return label unless from == "did"
 

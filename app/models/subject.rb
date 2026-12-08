@@ -1,7 +1,7 @@
-# 記録の対象。本・映画・料理・店・動画を同一テーブルで扱う。
+# 記録の対象。本・映画・料理・店・動画・記事を同一テーブルで扱う。
 # 種類固有の属性は external_ids と同様に JSON へ逃がし、マイグレーションを不要にする。
 class Subject < ApplicationRecord
-  KINDS = %w[book film dish place video].freeze
+  KINDS = %w[book film dish place video article].freeze
 
   has_many :events, dependent: :destroy
   # 対象の顔になる画像 (表紙・サムネイル・外観など)。1枚だけ。保存先は Active Storage に任せる。

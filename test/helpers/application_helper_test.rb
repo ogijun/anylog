@@ -7,10 +7,24 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "作りたい", type_label("wished", "dish")
     assert_equal "行った", type_label("did", "place")
     assert_equal "見たい", type_label("wished", "video")
+    assert_equal "あとで読む", type_label("wished", "article")
+    assert_equal "読んだ", type_label("did", "article")
   end
 
   test "やめた は種類によらない" do
     assert_equal "やめた", type_label("dropped", "book")
+    assert_equal "やめた", type_label("dropped", "article")
+  end
+
+  test "記事は「記事」と表示する" do
+    assert_equal "記事", kind_label("article")
+  end
+
+  test "読んだ記事をまた読みたいときのボタンは「またあとで読む」ではなく「もう一度読む」" do
+    assert_equal "もう一度読む", transition_label("wished", "article", from: "did")
+    assert_equal "もう一度読んだ", transition_label("did", "article", from: "did")
+    assert_equal "また見たい", transition_label("wished", "video", from: "did")
+    assert_equal "読んだ", transition_label("did", "article", from: "wished")
   end
 
   test "日付は精度に応じて表示し、機械向けの datetime も付ける" do
