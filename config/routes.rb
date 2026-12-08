@@ -14,8 +14,8 @@ Rails.application.routes.draw do
   # 日付の欄の入力中に、読み取った結果を返す (読み取りの規則はサーバの FuzzyTimestamp.parse だけに置く)。
   get "fuzzy_date", to: "fuzzy_dates#show", as: :fuzzy_date
   resource :capture, only: :show
-  # capture の画面から一押しで記事を「あとで読む」に入れる。
-  resource :read_later, only: :create
+  # 記事の「あとで読む」の一覧と、capture の画面からの一押し。
+  resource :read_later, only: [ :show, :create ]
 
   resources :subjects, only: :show do
     resource :cover, only: [ :update, :destroy ]

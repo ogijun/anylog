@@ -89,4 +89,31 @@ class WishlistTest < ActiveSupport::TestCase
     seed_wishes(12)
     assert_equal 5, Wishlist.suggestions(on: Date.new(2026, 6, 1), limit: 5).size
   end
+
+  test "記事は今日の候補に出さない (「あとで読む」の一覧で扱う)" do
+    seed_wishes(2)
+    article = Subject.create!(kind: "article", title: "架空の記事")
+    Event.create!(subject: article, type: "wished", occurred_on: Date.new(2026, 1, 1))
+
+    assert_not_includes Wishlist.suggestions(on: Date.new(2026, 6, 1), limit: 10).map(&:title), "架空の記事"
+    assert_empty Wishlist.suggestions(on: Date.new(2026, 6, 1), kind: "article")
+  end
+end
+
+class ReadLaterListTest < ActiveSupport::TestCase
+  def article(title, *events)
+    s = Subject.create!(kind: "article", title:)
+    events.each { |type, on| Event.create!(subject: s, type:, occurred_on: on) }
+    s
+  end
+
+  test "あとで読むの記事だけを、入れたのが新しい順に返す" do
+    article("古い記事", [ "wished", "2026-11-01" ])
+    article("新しい記事", [ "wished", "2026-12-01" ])
+    article("読んだ記事", [ "wished", "2026-11-15" ], [ "did", "2026-11-20" ])
+    book = Subject.create!(kind: "book", title: "架空の本")
+    Event.create!(subject: book, type: "wished", occurred_on: "2026-12-05")
+
+    assert_equal [ "新しい記事", "古い記事" ], ReadLater.list.map(&:title)
+  end
 end

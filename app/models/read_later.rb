@@ -18,7 +18,13 @@ module ReadLater
     url.to_s
   end
 
-  def find(url) = Subject.where(kind: KIND).find_by("json_extract(external_ids, '$.url') = ?", url)
+  # 一覧: あとで読むの記事を、入れたのが新しい順に。
+  def list
+    CurrentState.with_status("wished").of_kind(KIND).includes(subject: { cover_attachment: :blob })
+                .order(as_of: :desc, created_at: :desc)
+  end
+
+  def find(url) =Subject.where(kind: KIND).find_by("json_extract(external_ids, '$.url') = ?", url)
 
   # url は clean_url を通したもの。
   def add(url:, title:, on: Date.current)

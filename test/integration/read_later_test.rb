@@ -89,6 +89,33 @@ class ReadLaterFlowTest < ActionDispatch::IntegrationTest
     assert_equal CLEAN, Subject.last.title
   end
 
+  test "ナビの「あとで読む」で、あとで読むの記事が「読んだ」「やめた」のボタン付きで並ぶ" do
+    wished = Subject.create!(kind: "article", title: "架空の記事")
+    Event.create!(subject: wished, type: "wished", occurred_on: "2026-12-01")
+    done = Subject.create!(kind: "article", title: "読み終えた架空の記事")
+    Event.create!(subject: done, type: "wished", occurred_on: "2026-11-01")
+    Event.create!(subject: done, type: "did", occurred_on: "2026-11-02")
+
+    get root_path
+    assert_select "header nav a[href=?]", read_later_path, text: "あとで読む"
+
+    get read_later_path
+    assert_response :success
+    assert_select "h2", "あとで読む"
+    assert_select "li.event", 1
+    assert_select "li.event a[href=?]", subject_path(wished), text: "架空の記事"
+    assert_select "li.event form[action=?] button", subject_transition_path(wished), text: "読んだ"
+    assert_select "li.event form[action=?] button", subject_transition_path(wished), text: "やめた"
+  end
+
+  test "今日の候補の絞り込みに記事は出ず、時系列には出る" do
+    get wishlist_path
+    assert_select ".filters a", text: "記事", count: 0
+
+    get root_path
+    assert_select ".filters a[href=?]", root_path(kind: "article"), text: "記事"
+  end
+
   test "http(s) でない URL は記録しない" do
     assert_no_difference "Subject.count" do
       tap_read_later(url: "javascript:alert(1)", image_url: nil)
