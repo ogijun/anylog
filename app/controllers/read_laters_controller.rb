@@ -1,5 +1,9 @@
-# 記事の「あとで読む」。capture の画面のボタンから一押しで記録し、記事の詳細ページへ。
+# 記事の「あとで読む」。一覧と、capture の画面のボタンからの一押し (記録して記事の詳細ページへ)。
 class ReadLatersController < ApplicationController
+  def show
+    @articles = ReadLater.list
+  end
+
   def create
     p = params.expect(subject: [ :url, :title ])
     url = ReadLater.clean_url(p[:url])

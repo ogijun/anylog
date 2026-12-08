@@ -5,7 +5,7 @@
 
 <p class="filters">
   <%= link_to "すべて", wishlist_path, class: ("on" if @kind.nil?) %>
-  <% Subject::KINDS.each do |kind| %>
+  <% Wishlist::KINDS.each do |kind| %>
     <%= link_to kind_label(kind), wishlist_path(kind: kind), class: ("on" if @kind == kind) %>
   <% end %>
 </p>

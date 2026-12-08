@@ -1,0 +1,24 @@
+<% content_for :title, "あとで読む" %>
+
+<h2>あとで読む</h2>
+<p class="lead">あとで読むに入れた記事。新しい順。</p>
+
+<ol class="timeline wishlist">
+  <% @articles.each do |row| %>
+    <li class="event">
+      <%= cover_thumb(row.subject) %>
+      <div class="body">
+        <p class="title"><%= link_to row.title, subject_path(row.id) %></p>
+        <p class="meta">
+          <% if row.creator.present? %><span class="creator"><%= row.creator %></span><% end %>
+          <span class="as-of"><%= wished_since(row.as_of) %></span>
+        </p>
+      </div>
+      <%= render "shared/transition_buttons", subject: row.subject, status: row.status %>
+    </li>
+  <% end %>
+</ol>
+
+<% if @articles.empty? %>
+  <p class="empty">あとで読む記事は無い。</p>
+<% end %>
