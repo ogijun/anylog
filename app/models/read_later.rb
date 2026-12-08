@@ -24,7 +24,7 @@ module ReadLater
                 .order(as_of: :desc, created_at: :desc)
   end
 
-  def find(url) =Subject.where(kind: KIND).find_by("json_extract(external_ids, '$.url') = ?", url)
+  def find(url) = Subject.where(kind: KIND).find_by("json_extract(external_ids, '$.url') = ?", url)
 
   # url は clean_url を通したもの。
   def add(url:, title:, on: Date.current)
