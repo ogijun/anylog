@@ -26,7 +26,8 @@ class CapturesController < ApplicationController
     @name = @selection.presence || Capture.fallback_title(@title)
     @source = @selection.present? || Capture.source_page?(url: @url, og_type: params[:type].to_s)
     # 記事として記録するなら、出どころのページでもページそのものが対象 (記事の URL)。
-    @article = { title: Capture.fallback_title(@title), url: @url, **@image }
+    # 一押しの「あとで読む」と種類の選択の両方に渡す。
+    @article = { title: Capture.fallback_title(@title), url: ReadLater.clean_url(@url), **@image }
   end
 
   private
