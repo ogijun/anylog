@@ -3,6 +3,11 @@
 <h2>何として記録する？</h2>
 <p class="hint"><%= @name.presence || @url %></p>
 
+<%# このページ自体を記事として、フォームを経ずに記録する。紹介されたものを記録するなら下から選ぶ。 %>
+<% if HttpUrl.valid?(@url) %>
+  <%= button_to "あとで読む", read_later_path, params: { subject: @article }, class: "read-later" %>
+<% end %>
+
 <% if @candidates.any? %>
   <h3>このページから見つかったもの</h3>
   <ul class="candidates">
