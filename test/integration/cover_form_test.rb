@@ -15,8 +15,8 @@ class CoverFormTest < ActionDispatch::IntegrationTest
     RemoteImage.define_singleton_method(:fetch, original)
   end
 
-  test "5つのフォームに画像のファイル欄がある" do
-    [ new_book_path, new_film_path, new_dish_path, new_place_path, new_video_path ].each do |path|
+  test "6つのフォームに画像のファイル欄がある" do
+    [ new_book_path, new_film_path, new_dish_path, new_place_path, new_video_path, new_article_path ].each do |path|
       get path
       assert_select "form[enctype='multipart/form-data'] input[type=file][name='subject[cover]']", 1, path
     end
