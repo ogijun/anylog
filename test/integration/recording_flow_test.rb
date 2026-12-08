@@ -1,13 +1,34 @@
 require "test_helper"
 
 class RecordingFlowTest < ActionDispatch::IntegrationTest
-  test "5種類それぞれのフォームが独立して開く" do
+  test "6種類それぞれのフォームが独立して開き、ナビから辿れる" do
     { new_book_path => "本を記録する", new_film_path => "映画を記録する", new_dish_path => "料理を記録する",
-      new_place_path => "店を記録する", new_video_path => "動画を記録する" }.each do |path, heading|
+      new_place_path => "店を記録する", new_video_path => "動画を記録する", new_article_path => "記事を記録する" }.each do |path, heading|
       get path
       assert_response :success
       assert_select "h2", heading
+      assert_select "header nav a[href=?]", path
     end
+  end
+
+  test "記事のフォームはタイトル・媒体・URL で、記録すると記事として詳細に飛ぶ" do
+    get new_article_path
+    assert_select "label", text: /媒体/
+    assert_select "input[name='subject[url]']"
+
+    assert_difference [ "Subject.count", "Event.count" ], 1 do
+      post articles_path, params: {
+        subject: { title: "架空の町の喫茶店めぐり", creator: "架空タイムズ", url: "https://news.example.com/a/1" },
+        event: { type: "wished", occurred_on: "2026/1/1" }
+      }
+    end
+
+    article = Subject.last
+    assert_redirected_to article
+    assert_equal [ "article", "架空タイムズ", "https://news.example.com/a/1" ],
+                 [ article.kind, article.creator, article.external_ids["url"] ]
+    follow_redirect!
+    assert_select ".type-wished", "あとで読む"
   end
 
   test "店のフォームにだけ緯度経度がある" do

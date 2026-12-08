@@ -25,4 +25,5 @@
   <li><%= link_to "料理", new_dish_path(choice_params(:dish, :recipe_url)) %></li>
   <li><%= link_to "店", new_place_path(choice_params(:place, :url)) %> <%= maps_search_link(choice_params(:place, :url)[:subject][:title]) %></li>
   <li><%= link_to "動画", new_video_path(choice_params(:video, :url)) %></li>
+  <li><%= link_to "記事", new_article_path(subject: @article) %></li>
 </ul>
