@@ -1,0 +1,28 @@
+<%# 記事のフォーム。books / films / dishes / places / videos のコピー。統合しないこと (DESIGN.md)。 %>
+<% content_for :title, "記事を記録する" %>
+
+<h2>記事を記録する</h2>
+
+<%= form_with url: articles_path, scope: nil, multipart: true, class: "record" do |f| %>
+  <%= render "shared/errors", records: [ @subject, @event ] %>
+
+  <fieldset>
+    <legend>記事</legend>
+    <label>タイトル<%= text_field_tag "subject[title]", @subject.title, required: true, autofocus: true %></label>
+    <label>媒体<%= text_field_tag "subject[creator]", @subject.creator %></label>
+    <label>URL<%= url_field_tag "subject[url]", @subject.external_ids["url"] %></label>
+    <%= render "shared/cover_fields", image_url: @image_url %>
+  </fieldset>
+
+  <fieldset>
+    <legend>できごと</legend>
+    <%= render "shared/type_fields", kind: "article", selected: @event.type %>
+    <%= render "shared/fuzzy_date_fields", value: @event.occurred_on %>
+    <%= render "shared/rating_field", value: @event.rating %>
+    <label>きっかけ<%= select_tag "event[caused_by]", options_for_select(@causes.map { |e| [ "#{FuzzyTimestamp.label(e.occurred_on)} #{e.subject.title} (#{type_label(e.type, e.subject.kind)})", e.id ] }, @event.caused_by), include_blank: "—" %></label>
+    <%= render "shared/source_field", value: @event.source_url %>
+    <label>メモ<%= text_area_tag "event[note]", @event.note, rows: 3 %></label>
+  </fieldset>
+
+  <%= submit_tag "記録する" %>
+<% end %>

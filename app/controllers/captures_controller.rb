@@ -25,6 +25,8 @@ class CapturesController < ApplicationController
     @candidates = Capture.candidates(Capture.links_from(params[:links]), names: @names, expand: ShortLink.method(:expand_all))
     @name = @selection.presence || Capture.fallback_title(@title)
     @source = @selection.present? || Capture.source_page?(url: @url, og_type: params[:type].to_s)
+    # 記事として記録するなら、出どころのページでもページそのものが対象 (記事の URL)。
+    @article = { title: Capture.fallback_title(@title), url: @url, **@image }
   end
 
   private

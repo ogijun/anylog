@@ -23,6 +23,17 @@ class CaptureFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_dish_path(subject: { title: "何かのページ", recipe_url: "https://example.com/x" })
     assert_select "a[href=?]", new_place_path(subject: { title: "何かのページ", url: "https://example.com/x" })
     assert_select "a[href=?]", new_video_path(subject: { title: "何かのページ", url: "https://example.com/x" })
+    assert_select "a[href=?]", new_article_path(subject: { title: "何かのページ", url: "https://example.com/x" })
+  end
+
+  test "記事を選んだときは、出どころのページでもページそのものを記事の URL にする" do
+    get capture_path(url: "https://blog.example.com/posts/1", title: "ある日のブログ", type: "article",
+                     image: "https://blog.example.com/header.png")
+
+    assert_select ".kind-choice a[href=?]", new_article_path(subject: { title: "ある日のブログ", url: "https://blog.example.com/posts/1",
+                                                                         image_url: "https://blog.example.com/header.png" })
+    assert_select ".kind-choice a[href=?]", new_place_path(subject: { title: "", image_url: "https://blog.example.com/header.png" },
+                                                           source_url: "https://blog.example.com/posts/1")
   end
 
   test "括弧の無い Wikipedia 記事は種類を選ばせ、名前から接尾辞を外す" do
@@ -33,7 +44,11 @@ class CaptureFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_book_path(subject: { title: "細雪", url: })
   end
 
-  test "5つのフォームはどれも subject パラメータで値が埋まる" do
+  test "6つのフォームはどれも subject パラメータで値が埋まる" do
+    get new_article_path(subject: { title: "架空の町の喫茶店めぐり", creator: "架空タイムズ", url: "https://news.example.com/a/1" })
+    assert_select "input[name='subject[creator]'][value=?]", "架空タイムズ"
+    assert_select "input[name='subject[url]'][value=?]", "https://news.example.com/a/1"
+
     get new_book_path(subject: { title: "細雪", creator: "谷崎潤一郎", isbn: "9784101005058", url: "https://example.com/b" })
     assert_select "input[name='subject[isbn]'][value=?]", "9784101005058"
     assert_select "input[name='subject[url]'][value=?]", "https://example.com/b"
