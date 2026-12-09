@@ -28,4 +28,5 @@ test:
 # ensure the database is located in a persisted volume.
 production:
   <<: *default
-  # database: path/to/persistent/storage/production.sqlite3
+  # storage/ は kamal の volume (anylog_storage)。litestream がこのファイルを R2 に複製する。
+  database: storage/production.sqlite3
