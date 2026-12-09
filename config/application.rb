@@ -18,7 +18,7 @@ require "rails/test_unit/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-module Lifelog
+module Anylog
   class Application < Rails::Application
     # current_state ビューを schema に残すため SQL 形式で吐く
     config.active_record.schema_format = :sql
