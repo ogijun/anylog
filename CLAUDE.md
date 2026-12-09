@@ -1,4 +1,4 @@
-# lifelog
+# anylog
 
 本・映画・料理・店 (外食)・動画・記事を同一のデータモデルで記録する個人用ライフログ。
 Rails 8.1 / Hotwire (importmap) / SQLite。
@@ -20,6 +20,7 @@ Rails 8.1 / Hotwire (importmap) / SQLite。
 - **現在の状態は `current_state` ビューから読む。** `events` を直接畳んで status を計算しない。
 - **`events.type` は STI の予約カラム名だが `inheritance_column = nil` で無効化済み。** リネームしない。
 - **`schema_format = :sql`。** ビューを保持するため。migration 後は `db/structure.sql` をコミットする。
+  `structure.sql` に残る `/*application='Lifelog'*/` は旧名で作ったときの SQL が `sqlite_master` にそのまま残っているもの。手で書き換えても次の dump で戻るので触らない。
 
 ## コマンド
 
