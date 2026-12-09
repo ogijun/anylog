@@ -39,3 +39,7 @@
 *.db
 .beads-credential-key
 .beads/proxieddb/
+
+# kamal の実際の設定と secrets (public リポジトリなのでひな形だけをコミットする)
+/config/deploy.yml
+/.kamal/secrets

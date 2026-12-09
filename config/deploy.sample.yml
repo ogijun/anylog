@@ -1,0 +1,48 @@
+# kamal のデプロイ設定のひな形。config/deploy.yml (gitignore) にコピーして、サーバの IP と
+# ドメインを自分のものに変える。public リポジトリなので、実際の値は deploy.yml の側にだけ置く。
+#
+# 鍵は Rails credentials (config/credentials.yml.enc) にあり、コンテナには RAILS_MASTER_KEY だけを渡す。
+# credentials の r2: に画像のバケットと SQLite のバックアップ先が要る (config/storage.yml と
+# config/initializers/litestream.rb)。無いと production は起動しない。
+service: anylog
+
+image: your-user/anylog
+
+servers:
+  web:
+    - 203.0.113.10   # サーバの IP
+
+proxy:
+  ssl: true
+  host: anylog.example.com   # A レコードをサーバの IP に向ける
+
+registry:
+  server: docker.io
+  username: your-user
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+
+# SQLite (production.sqlite3)、rate_limit の数 (storage/cache) が入る。
+# 画像は R2 なのでここには入らない。
+volumes:
+  - "anylog_storage:/rails/storage"
+
+asset_path: /rails/public/assets
+
+builder:
+  arch: amd64
+  # Apple Silicon の Mac から amd64 を組むときは、サーバでビルドすると速い。
+  # remote: ssh://your-user@203.0.113.10
+
+ssh:
+  user: your-user
