@@ -31,3 +31,8 @@ Recorder.start(
 end
 
 puts "seeded: #{Subject.count} subjects / #{Event.count} events"
+
+# 開発用のログイン (画面は全部ログインが要る)。本番のユーザーは bin/rails runner で作る (DESIGN.md「認証」)。
+if Rails.env.development? && !User.exists?
+  User.create!(email_address: "dev@example.com", password: "development-only")
+end

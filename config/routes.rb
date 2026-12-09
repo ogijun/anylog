@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   root "timeline#index"
 
+  # 一人用のログイン。新規登録とパスワードの再設定は無い (DESIGN.md「認証」)。
+  resource :session, only: [ :new, :create, :destroy ]
+
   resource :wishlist, only: :show
 
   # 入力フォームは種類ごとに分ける。統一フォームは「今どの種類か」という状態を持つため。

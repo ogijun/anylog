@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Authentication
+
   private
 
   # capture で来た画像 (subject[image_url]) は、記録したときに取り込む。ファイルが選ばれていれば
