@@ -36,6 +36,7 @@ bin/rails server
 ## 注意
 
 - **public リポジトリ。** 運用で溜まった実データを seed / fixture / テストに入れないこと。
+  デプロイ先の値 (`config/deploy.yml` / `.kamal/secrets`) は gitignore 済み。コミットするのはひな形 (`*.sample*`) だけ。手順は README「デプロイ」。
 - 外部 API 連携は未実装。入れるときは `subjects.external_ids` (JSON) に格納する。
 - **外部への接続は `SafeHttp` を通す。** SSRF 対策 (内部アドレスの拒否、解決した IP への直接接続、
   プロキシを使わない、タイムアウト) が入っている。使っているのは `RemoteImage` (画像の取り込み) と
