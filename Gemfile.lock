@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/ogijun/fuzzy_timestamp.git
-  revision: 36d447741162386b16d61402e33d9cd43062887b
+  revision: c965088b790db0bdf30a42e593b7ee51062830f3
   specs:
-    fuzzy_timestamp (0.1.1)
+    fuzzy_timestamp (0.2.0)
 
 GIT
   remote: https://github.com/ogijun/portico.git
@@ -397,7 +397,7 @@ CHECKSUMS
   drb (2.2.3) sha256=0b00d6fdb50995fe4a45dea13663493c841112e4068656854646f418fda13373
   erb (6.0.7) sha256=c5ca6dc25b0ef974a44dc8f59fe847577122483b1968a38dec305c60bf91ee92
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
-  fuzzy_timestamp (0.1.1)
+  fuzzy_timestamp (0.2.0)
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   importmap-rails (2.2.3) sha256=7101be2a4dc97cf1558fb8f573a718404c5f6bcfe94f304bf1f39e444feeb16a
