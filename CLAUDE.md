@@ -19,13 +19,15 @@ Rails 8.1 / Hotwire (importmap) / SQLite。
   Date として扱わず gem の `FuzzyTimestamp` (ogijun/fuzzy_timestamp) を通す。`parse` には `now: Time.current` を渡す。同じ日付どうしは `created_at` で並べる (`id` はランダム)。
 - **現在の状態は `current_state` ビューから読む。** `events` を直接畳んで status を計算しない。
 - **`events.type` は STI の予約カラム名だが `inheritance_column = nil` で無効化済み。** リネームしない。
+- **画面は全部ログインが要る (一人用)。** 開けるのは `allow_unauthenticated_access` を書いたものだけ。
+  結合テストは `test_helper` の setup で既定でログインしてから始まる。マルチユーザーにはしない (DESIGN.md「認証」)。
 - **`schema_format = :sql`。** ビューを保持するため。migration 後は `db/structure.sql` をコミットする。
   `structure.sql` に残る `/*application='Lifelog'*/` は旧名で作ったときの SQL が `sqlite_master` にそのまま残っているもの。手で書き換えても次の dump で戻るので触らない。
 
 ## コマンド
 
 ```sh
-bin/rails test      # 237件, 1秒未満
+bin/rails test      # 255件, 1秒未満
 bin/rubocop
 bin/rails db:reset  # 再作成 + seed (連鎖の実例が入る)
 bin/rails server
