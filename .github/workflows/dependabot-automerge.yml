@@ -51,5 +51,5 @@ jobs:
             exit 0
           fi
 
-          # lifelog の main は直線の履歴なので rebase で入れる。
+          # anylog の main は直線の履歴なので rebase で入れる。
           gh pr merge "$PR_NUMBER" --rebase --match-head-commit "$HEAD_SHA"
