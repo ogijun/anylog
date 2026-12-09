@@ -12,6 +12,7 @@
   <body>
     <header>
       <h1><%= link_to "anylog", root_path %></h1>
+      <% if Current.session %>
       <nav>
         <%= link_to "時系列", root_path %>
         <%= link_to "今日の候補", wishlist_path %>
@@ -23,7 +24,9 @@
         <%= link_to "店", new_place_path %>
         <%= link_to "動画", new_video_path %>
         <%= link_to "記事", new_article_path %>
+        <%= button_to "ログアウト", session_path, method: :delete, form_class: "logout" %>
       </nav>
+      <% end %>
     </header>
 
     <main>
