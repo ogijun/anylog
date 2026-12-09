@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
   <head>
-    <title><%= content_for(:title) || "lifelog" %></title>
+    <title><%= content_for(:title) || "anylog" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -11,7 +11,7 @@
 
   <body>
     <header>
-      <h1><%= link_to "lifelog", root_path %></h1>
+      <h1><%= link_to "anylog", root_path %></h1>
       <nav>
         <%= link_to "時系列", root_path %>
         <%= link_to "今日の候補", wishlist_path %>
