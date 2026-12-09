@@ -34,6 +34,9 @@ port ENV.fetch("PORT", 3000)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+# production では SQLite を R2 に流し続ける (config/litestream.yml)。開発・テストでは動かさない。
+plugin :litestream if ENV["RAILS_ENV"] == "production"
+
 # development だけ: 空きポートで起動して https://anylog.test に登録する (gem portico)。
 # 本番の bundle には portico が入らないので、この行は何もしない。
 plugin :portico if Gem.loaded_specs.key?("portico")

@@ -1,0 +1,13 @@
+# Litestream の設定 (https://litestream.io/reference/config/)。
+# 値は config/initializers/litestream.rb が credentials から渡し、litestream-ruby が ENV にして展開する。
+# 複製するのは本体の DB だけ。キャッシュ (storage/cache) は失っても困らない。
+dbs:
+  - path: storage/production.sqlite3
+    replica:
+      type: s3
+      bucket: $LITESTREAM_REPLICA_BUCKET
+      path: production.sqlite3
+      endpoint: $LITESTREAM_REPLICA_ENDPOINT
+      region: $LITESTREAM_REPLICA_REGION
+      access-key-id: $LITESTREAM_ACCESS_KEY_ID
+      secret-access-key: $LITESTREAM_SECRET_ACCESS_KEY
