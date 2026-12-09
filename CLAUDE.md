@@ -40,4 +40,6 @@ bin/rails server
 - **外部への接続は `SafeHttp` を通す。** SSRF 対策 (内部アドレスの拒否、解決した IP への直接接続、
   プロキシを使わない、タイムアウト) が入っている。使っているのは `RemoteImage` (画像の取り込み) と
   `ShortLink` (決めた短縮 URL のホストの Location を読むだけ) だけ。別の経路で `Net::HTTP` や `open-uri` を使わない。
-- 画像 (`Subject#cover`) は Active Storage の抽象だけを使う。ローカルのファイルパスに依存しない (保存先を後で変えるため)。
+- 画像 (`Subject#cover`) は Active Storage の抽象だけを使う。ローカルのファイルパスに依存しない。
+  保存先は開発・テストがローカルのディスク、production が Cloudflare R2 (`config/storage.yml` の `r2`、鍵は credentials)。
+  production は R2 の鍵が無いと起動しない (黙ってローカルに保存しないため)。
