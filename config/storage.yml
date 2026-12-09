@@ -1,4 +1,4 @@
-# 画像 (Subject#cover) の保存先。いまはローカルのディスク。
+# 画像 (Subject#cover) の保存先。開発とテストはローカルのディスク、production は Cloudflare R2。
 # 保存先を切り替えるときは各環境の config.active_storage.service を変えるだけで済むように、
 # アプリ側は Active Storage の抽象だけを使う (ローカルのパスに依存しない)。
 test:
@@ -8,3 +8,21 @@ test:
 local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
+
+# R2 は S3 互換。鍵とバケットは credentials に置く (bin/rails credentials:edit):
+#   r2:
+#     endpoint: https://<アカウント ID>.r2.cloudflarestorage.com
+#     access_key_id: ...
+#     secret_access_key: ...
+#     bucket: ...
+# バケットは公開しない。画像は Active Storage の署名付き URL (期限つき) で返る。
+r2:
+  service: S3
+  endpoint: <%= Rails.application.credentials.dig(:r2, :endpoint) %>
+  access_key_id: <%= Rails.application.credentials.dig(:r2, :access_key_id) %>
+  secret_access_key: <%= Rails.application.credentials.dig(:r2, :secret_access_key) %>
+  bucket: <%= Rails.application.credentials.dig(:r2, :bucket) %>
+  region: auto
+  # aws-sdk-s3 1.178 から既定になったチェックサムは R2 で失敗することがあったので、必要なときだけ付ける。
+  request_checksum_calculation: when_required
+  response_checksum_validation: when_required

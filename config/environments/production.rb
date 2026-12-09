@@ -1,7 +1,8 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  config.active_storage.service = :local
+  # 画像は Cloudflare R2 (config/storage.yml の r2)。鍵は credentials。
+  config.active_storage.service = :r2
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
