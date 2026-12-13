@@ -178,6 +178,16 @@ class CaptureFlowTest < ActionDispatch::IntegrationTest
     ShortLink.define_singleton_method(:expand_all, original)
   end
 
+  test "Google マップアプリの共有リンクを iPhone で展開した URL から、店のフォームを開く" do
+    # share.google をショートカットの「URL を展開」で解いた形 (店名は架空)。
+    url = "https://www.google.com/search?kgmid=/g/1tabc0de&hl=ja-JP&q=%E6%9E%B6%E7%A9%BA%E5%96%AB%E8%8C%B6+%E6%9C%A8%E6%BC%8F%E3%82%8C%E6%97%A5(%E3%81%93%E3%82%82%E3%82%8C%E3%81%B3)" \
+          "&shem=epsd1,ltae&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=0123456789abcdef&utm_source=epsd1,ltae,sh/x/loc/osrp/m5/1"
+    get capture_path(url:)
+
+    assert_redirected_to new_place_path(subject: { title: "架空喫茶 木漏れ日",
+                                                   url: "https://www.google.com/search?kgmid=%2Fg%2F1tabc0de&q=%E6%9E%B6%E7%A9%BA%E5%96%AB%E8%8C%B6+%E6%9C%A8%E6%BC%8F%E3%82%8C%E6%97%A5%28%E3%81%93%E3%82%82%E3%82%8C%E3%81%B3%29" })
+  end
+
   test "短縮 URL でなければ問い合わせない" do
     original = ShortLink.method(:expand_all)
     ShortLink.define_singleton_method(:expand_all) { |urls, **| urls.select { ShortLink.short?(it) }.to_h { [ it, "https://example.com/long" ] } }
