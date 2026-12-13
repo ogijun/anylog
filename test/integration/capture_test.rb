@@ -91,6 +91,13 @@ class CaptureFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href^='javascript:'][href*=?]", "#{capture_url.to_json} + \"?url=\""
   end
 
+  test "iPhone のショートカットの作り方に、このサーバの /capture の URL が書いてある" do
+    get bookmarklet_path
+
+    assert_select "#iphone"
+    assert_select "ol.steps code", "#{capture_url}?url="
+  end
+
   test "ブックマークレットは選んだ文字とページ内のリンクも送り、改行を含まない1行になっている" do
     get bookmarklet_path
     href = css_select("a[href^='javascript:']").sole["href"]
@@ -150,13 +157,33 @@ class CaptureFlowTest < ActionDispatch::IntegrationTest
 
   test "短縮 URL の行き先も調べて候補を探す" do
     original = ShortLink.method(:expand_all)
-    ShortLink.define_singleton_method(:expand_all) { |urls, **| urls.to_h { [ it, "https://www.amazon.co.jp/dp/4101005052" ] } }
+    ShortLink.define_singleton_method(:expand_all) { |urls, **| urls.select { ShortLink.short?(it) }.to_h { [ it, "https://www.amazon.co.jp/dp/4101005052" ] } }
     get capture_path(url: "https://x.com/someone/status/1", title: '"新刊『細雪』" / X',
                      links: [ [ "https://t.co/abc", "amazon.co.jp/dp/41010…" ] ].to_json)
 
     assert_select ".candidates a[href=?]", new_book_path(subject: { title: "細雪", isbn: "9784101005058",
                                                                     url: "https://www.amazon.co.jp/dp/4101005052" },
                                                          source_url: "https://x.com/someone/status/1")
+  ensure
+    ShortLink.define_singleton_method(:expand_all, original)
+  end
+
+  test "渡された URL そのものが短縮 URL なら、行き先で判定する (アプリの共有シートは短縮 URL を渡す)" do
+    original = ShortLink.method(:expand_all)
+    ShortLink.define_singleton_method(:expand_all) { |urls, **| urls.select { ShortLink.short?(it) }.to_h { [ it, "https://www.amazon.co.jp/dp/4101005052" ] } }
+    get capture_path(url: "https://amzn.asia/d/abc123")
+
+    assert_redirected_to new_book_path(subject: { isbn: "9784101005058", url: "https://www.amazon.co.jp/dp/4101005052" })
+  ensure
+    ShortLink.define_singleton_method(:expand_all, original)
+  end
+
+  test "短縮 URL でなければ問い合わせない" do
+    original = ShortLink.method(:expand_all)
+    ShortLink.define_singleton_method(:expand_all) { |urls, **| urls.select { ShortLink.short?(it) }.to_h { [ it, "https://example.com/long" ] } }
+    get capture_path(url: "https://example.com/x", title: "何かのページ")
+
+    assert_select "a[href=?]", new_book_path(subject: { title: "何かのページ", url: "https://example.com/x" })
   ensure
     ShortLink.define_singleton_method(:expand_all, original)
   end

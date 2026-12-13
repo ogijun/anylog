@@ -12,7 +12,8 @@ class CapturesController < ApplicationController
   helper_method :choice_params
 
   def show
-    @url = params[:url].to_s
+    # 共有シートから来ると、URL そのものが短縮 URL (Amazon アプリの amzn.asia など) のことがある。
+    @url = ShortLink.expand_all([ params[:url].to_s ]).values.first || params[:url].to_s
     @title = params[:title].to_s
     @image = { image_url: params[:image] }.select { |_, url| HttpUrl.valid?(url) }
     hit = Capture.recognize(url: @url, title: @title)
