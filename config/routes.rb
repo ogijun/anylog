@@ -27,4 +27,6 @@ Rails.application.routes.draw do
   resources :events, only: [ :edit, :update, :destroy ]
 
   get "up" => "rails/health#show", as: :rails_health_check
+  # ホーム画面に追加したときの名前・アイコン・表示 (アドレスバー無し)。
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 end
