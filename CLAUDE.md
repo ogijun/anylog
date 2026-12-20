@@ -27,7 +27,7 @@ Rails 8.1 / Hotwire (importmap) / SQLite。
 ## コマンド
 
 ```sh
-bin/rails test      # 260件, 1秒未満
+bin/rails test      # 272件, 1秒未満
 bin/rubocop
 bin/rails db:reset  # 再作成 + seed (連鎖の実例が入る)
 bin/rails server
@@ -37,9 +37,9 @@ bin/rails server
 
 - **public リポジトリ。** 運用で溜まった実データを seed / fixture / テストに入れないこと。
   デプロイ先の値 (`config/deploy.yml` / `.kamal/secrets`) は gitignore 済み。コミットするのはひな形 (`*.sample*`) だけ。手順は README「デプロイ」。
-- 外部 API 連携は未実装。入れるときは `subjects.external_ids` (JSON) に格納する。
+- 外部 API は ISBN から書名と著者を引く `BookInfo` (openBD) だけ。取ったものを残すときは `subjects.external_ids` (JSON) に格納する。
 - **外部への接続は `SafeHttp` を通す。** SSRF 対策 (内部アドレスの拒否、解決した IP への直接接続、
-  プロキシを使わない、タイムアウト) が入っている。使っているのは `RemoteImage` (画像の取り込み) と
+  プロキシを使わない、タイムアウト) が入っている。使っているのは `RemoteImage` (画像の取り込み)、`BookInfo` (openBD に ISBN を問い合わせるだけ)、
   `ShortLink` (決めた短縮 URL のホストの Location を読むだけ) だけ。別の経路で `Net::HTTP` や `open-uri` を使わない。
 - 画像 (`Subject#cover`) は Active Storage の抽象だけを使う。ローカルのファイルパスに依存しない。
   保存先は開発・テストがローカルのディスク、production が Cloudflare R2 (`config/storage.yml` の `r2`、鍵は credentials)。
