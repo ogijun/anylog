@@ -25,11 +25,12 @@ module BookInfo
     digits if ISBN.match?(digits)
   end
 
-  def lookup(isbn, resolver: SafeHttp.method(:resolve), http: method(:get))
+  def lookup(isbn, resolver: SafeHttp.method(:resolve), http: method(:get), deadline: TIMEOUT)
     isbn = normalize(isbn) or return
 
     uri = URI("#{ENDPOINT}?#{URI.encode_www_form(isbn:)}")
-    parse(http.call(uri, SafeHttp.public_address(uri.host, resolver)))
+    # SafeHttp のタイムアウトは名前解決・接続・読み込みに別々にかかるので、全体にも締切を置く。
+    Timeout.timeout(deadline) { parse(http.call(uri, SafeHttp.public_address(uri.host, resolver))) }
   rescue StandardError => e
     Rails.logger.info("BookInfo could not look up #{isbn}: #{e.class}: #{e.message}")
     nil
