@@ -6,6 +6,7 @@ class BooksController < ApplicationController
   def new
     # /capture から subject パラメータ付きで来たら値を埋める。保存はしない。
     @subject = Subject.new(params.key?(:subject) ? subject_params : { kind: "book" })
+    flash.now[:notice] = "書名と著者を openBD から入れた。" if fill_from_isbn(@subject)
     @event = Event.new(type: "wished", occurred_on: "今日", source_url: params[:source_url])
     @image_url = params.dig(:subject, :image_url)
   end
@@ -23,6 +24,17 @@ class BooksController < ApplicationController
   end
 
   private
+
+  # ISBN だけ分かっていて書名が無いとき (Amazon の短縮 URL から来たときなど)、書名と著者を引いて埋める。
+  # 分かっている値は上書きしない。保存はしない。埋めたら true。
+  def fill_from_isbn(subject)
+    return false if subject.title.present? || subject.external_ids["isbn"].blank?
+
+    found = BookInfo.lookup(subject.external_ids["isbn"]) or return false
+    subject.title = found.title
+    subject.creator = subject.creator.presence || found.creator
+    true
+  end
 
   def subject_params
     p = params.expect(subject: [ :title, :creator, :isbn, :url, :cover ])
