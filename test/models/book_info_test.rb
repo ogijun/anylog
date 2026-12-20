@@ -70,6 +70,11 @@ class BookInfoTest < ActiveSupport::TestCase
     assert_nil lookup("9784101005058", body: "<html>メンテナンス中").first
     assert_nil lookup("9784101005058", body: "{}").first
 
+    slow = ->(*) { sleep 1 }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    assert_nil BookInfo.lookup("9784101005058", resolver: resolver(PUBLIC_IP), http: slow, deadline: 0.1)
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 0.5
+
     refused = ->(*) { raise SafeHttp::Refused, "HTTP 503" }
     assert_nil BookInfo.lookup("9784101005058", resolver: resolver(PUBLIC_IP), http: refused)
   end
