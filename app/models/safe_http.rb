@@ -3,7 +3,7 @@ require "net/http"
 require "resolv"
 
 # 利用者のブラウザから来た URL に、サーバからつなぐときの守り (SSRF 対策)。
-# 外部への接続は必ずここを通す (RemoteImage, ShortLink)。
+# 外部への接続は必ずここを通す (RemoteImage, ShortLink, BookInfo)。
 #
 # - http(s) だけ
 # - 名前解決したアドレスに1つでも内部向けがあれば拒否し、解決した IP に直接つなぐ
