@@ -25,7 +25,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # Active Storage の S3 互換サービス (production の画像は Cloudflare R2)
-gem "aws-sdk-s3", "~> 1.248", require: false
+gem "aws-sdk-s3", "~> 1.250", require: false
 
 # production の SQLite を R2 に流し続けるバックアップ (Puma の plugin として動く)
 gem "litestream", "~> 0.17.0"
